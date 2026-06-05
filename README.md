@@ -1,16 +1,10 @@
 # oss-maintainer-kit
 
-Small command-line tools for open-source maintainers who want a lightweight, auditable way to review repository health before using coding agents for triage, review, or release work.
+Read-only tools for open-source maintainers who want better context before using Codex or other coding agents.
 
-The first version focuses on GitHub repository snapshots:
+The first version creates a simple GitHub repo audit. It pulls public repo metadata, samples open PRs and issues, then writes a Markdown report you can hand to an agent before triage, review, docs work, or release prep.
 
-- public repo metadata
-- open issue and PR counts
-- recent activity signals
-- maintainer workload notes
-- a Markdown report that can be used as context for Codex, ChatGPT, or another coding agent
-
-This project is intentionally simple. It does not require write access to a repository and it does not post comments, label issues, or modify GitHub state.
+It is intentionally boring and safe: no labels, no comments, no write access, no surprise automation.
 
 ## Install locally
 
@@ -25,36 +19,57 @@ oss-maintainer-kit audit NousResearch/hermes-agent
 oss-maintainer-kit audit NousResearch/hermes-agent --limit 5 --output report.md
 ```
 
-Optional environment variable:
+Optional:
 
 ```bash
-export GITHUB_TOKEN=...
+export GITHUB_TOKEN=***
 ```
 
-A token increases GitHub API limits but is not required for public repositories.
+A token raises GitHub API limits. Public repos work without one.
 
-## Why this exists
+## What the report includes
 
-Maintainers need help, but agentic automation should stay legible. Before asking an AI tool to triage issues or review code, a maintainer should know what repository context is being handed over, what permissions are involved, and what work is safe to automate.
+- repo URL and description
+- stars, forks, watchers, open issue/PR count
+- default branch and last push
+- sampled open pull requests
+- sampled open issues
+- safety notes for agent-assisted maintainer work
 
-This kit starts with read-only repo audits and can grow toward:
+## Why I am building this
 
-- issue triage prep
-- PR review context packs
-- release checklist generation
-- security review preflight notes
-- maintainer workload reports
+Maintainers need help, but agents need boundaries.
+
+Before I ask Codex or another agent to touch a repo, I want a clean picture of what the repo is, what is active, and what work is safe to automate. This project starts with read-only reports and can grow into issue triage packs, PR review context, release checklists, and docs cleanup flows.
+
+The goal is simple: help maintainers move faster without giving agents unsafe power by default.
 
 ## Safety model
 
 Current version:
 
 - read-only GitHub API calls
-- no destructive actions
-- no repository scanning beyond public metadata, issues, and PRs
-- no claim that generated reports are complete security reviews
+- no repo writes
+- no comments or labels
+- no security scanning without permission
+- no claim that a generated report is a full review
 
 Future write actions should be explicit, logged, and approval-gated.
+
+## Roadmap
+
+- `application-context`: create a Codex-ready context pack for a repo
+- issue triage prep with labels suggested locally only
+- PR review prep with changed-file summaries
+- release checklist generation
+- SECURITY and CONTRIBUTING checks
+
+## Development
+
+```bash
+python -m pip install -e . pytest
+pytest -q
+```
 
 ## License
 
